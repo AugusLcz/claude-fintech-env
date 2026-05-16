@@ -1,23 +1,29 @@
 ---
 name: trade
 description: >
-  Personal US-equity options trading knowledge base. Use when the user asks for
-  trade analysis, options strategy recommendations, earnings plays, post-mortems
-  on prior trades, or mentions tickers in a trading context (e.g., "analyze APP",
-  "should I sell put on TSLA", "what's the structure for NVDA earnings"). Triggers
-  on mentions of multi-leg options (Jade Lizard, bull put spread, iron condor,
-  diagonal, calendar), IV/IV crush, channel checks, earnings positioning, AH price
-  action, LEAPS / stock replacement, dealer GEX / gamma exposure / max pain /
-  options chain analysis, or any single-stock options play. Provides concrete
-  strikes, IV-aware structures, probability-weighted scenarios drawn from a curated
-  library of 18 trading pitfalls, a gamma/options-structure framework, and prior
-  case studies (INTC, Mag-7, APP). Pulls market data via Funda AI API. Responds in
-  Chinese with English technical terms.
+  Personal US-equity options trading knowledge base. Use for trade analysis,
+  options strategy recommendations, earnings plays, post-mortems, or ticker
+  mentions in a trading context (e.g., "analyze APP", "sell put on TSLA",
+  "structure for NVDA earnings"). Triggers on multi-leg options (Jade Lizard,
+  bull put spread, iron condor, diagonal, calendar), IV / IV crush, channel
+  checks, earnings positioning, AH action, LEAPS / stock replacement, dealer
+  GEX / gamma exposure / max pain / options chain analysis, or any single-stock
+  options play. Provides concrete strikes, IV-aware structures, and probability
+  -weighted scenarios drawn from 21 trading pitfalls, a gamma framework, and
+  case studies (INTC, Mag-7, APP, NOK, CBRS). Market data via TradingView + Funda AI.
+  Responds in Chinese with English technical terms. **Always sanity-check net
+  vega sign before recommending a directional structure** — wrong vega (credit
+  spread at low IVR, debit spread at high IVR) is a known failure mode; see
+  pitfall 19.
 ---
 
 # Trade — Options Trading Assistant
 
 Active US-equity options trader's personal knowledge base. Concrete strikes, probability-weighted scenarios, IV-aware structures, drawn from a tree-structured library of pitfalls and case studies.
+
+## Hard Rule (read before any prediction)
+
+**Always pull net options premium flow data + check the catalyst clock BEFORE predicting "IV crush" or "T+1 fade".** Pattern recognition without data check has produced specific documented errors — see pitfalls 20 and 21 plus the NOK 2026-04 case study.
 
 ## User Profile
 
@@ -71,25 +77,34 @@ This skill uses lazy loading — read individual reference files only when relev
 |---|---|
 | `references/strategies.md` | Structure-to-regime matching, LEAPS stock replacement, setup checklist, position management. Always relevant; load when planning a new trade. |
 | `references/gamma-framework.md` | Dealer GEX + options chain + IV term + flow → multi-factor probability map. Load when sizing/structuring around expiry, gamma squeezes, or pinning behavior. |
-| `references/pitfalls/README.md` | Index of 18 trading pitfalls with quick lookup by trade type. |
+| `references/price-action-framework.md` | Orderbook microstructure mental model — buy/sell imbalance, target-price divergence, vacuum zones, consensus shifts, float composition. Load when reading tape, explaining "why did it move", judging catalyst absorption, or assessing retail saturation. |
+| `references/pitfalls/README.md` | Index of 19 trading pitfalls with quick lookup by trade type. |
 | `references/pitfalls/NN-*.md` | Individual pitfall rules — load only when a relevant trade situation arises. |
-| `references/ticker/README.md` | Index of closed trade case studies (INTC, Mag-7, APP). |
+| `references/ticker/README.md` | Index of trade case studies (INTC, Mag-7, APP, NOK, TSEM, CBRS). |
 | `references/ticker/<name>.md` | Individual case study — load when the current setup pattern-matches a prior trade. |
 
 ## When to Read Which File
 
 | Situation | Files to load |
 |-----------|---------------|
-| New trade analysis request | `references/strategies.md` |
-| Earnings play | `references/pitfalls/05`, `07`, `09`, `10`, `11` |
+| New trade analysis request | `references/strategies.md`; `references/pitfalls/19` (vega-axis sanity check) |
+| Reading tape / explaining a move / vacuum-zone identification | `references/price-action-framework.md` |
+| "Why did the stock react this way to news?" | `references/price-action-framework.md`; `references/pitfalls/08` |
+| Retail saturation / KOL-amplified setup / social-media-saturation check | `references/price-action-framework.md` (float composition); `references/pitfalls/20`, `21`; `references/ticker/nok-2026-04.md` |
+| Earnings play | `references/pitfalls/05`, `07`, `09`, `10`, `11`, `20`, `21` |
 | Channel-check-driven thesis | `references/pitfalls/14` |
 | High-vol single name (APP/MSTR/COIN/PLTR) | `references/pitfalls/12`, `13`, `15`; `references/ticker/app-2026-05.md` |
-| Sell-the-news fade attempt | `references/pitfalls/01`, `02`, `03`, `04`; `references/ticker/intc-2026-04.md` |
+| Sell-the-news fade attempt | `references/pitfalls/01`, `02`, `03`, `04`, `20`; `references/ticker/intc-2026-04.md`, `references/ticker/nok-2026-04.md` |
 | Multi-name cluster earnings | `references/pitfalls/09`, `10`, `11`; `references/ticker/mag7-2026-q1.md` |
-| LEAPS / stock-replacement thesis | `references/strategies.md` (LEAPS section); `references/pitfalls/11`, `16`, `18` |
-| Vol-mispricing / IV-thesis claim | `references/pitfalls/16`, `18` |
+| LEAPS / stock-replacement thesis | `references/strategies.md` (LEAPS section); `references/pitfalls/11`, `16`, `18`, `21` |
+| Vol-mispricing / IV-thesis claim | `references/pitfalls/16`, `18`, `21` |
 | Expiry-day / gamma squeeze / pinning | `references/gamma-framework.md`; `references/pitfalls/17` |
-| Dealer flow / options market structure question | `references/pitfalls/17`; `references/gamma-framework.md` |
+| Dealer flow / options market structure question | `references/pitfalls/17`, `21`; `references/gamma-framework.md` |
+| Post-earnings gap-up + intraday fade (consider holding vs reversal) | `references/pitfalls/20`, `10`; `references/ticker/nok-2026-04.md` |
+| High IV but no near-term event (>30 days to earnings) | `references/pitfalls/21`, `7`; `references/ticker/nok-2026-04.md` |
+| Thematic re-rate / sector co-rally / KOL-amplified setup | `references/pitfalls/20`, `21`; `references/ticker/nok-2026-04.md` |
+| About to call "IV crush coming" or "fade incoming" | **MANDATORY**: `references/pitfalls/20`, `21` — pull flow data + catalyst clock BEFORE publishing the prediction |
+| Hot IPO / pre-options-listing / lock-up front-run | `references/ticker/cbrs-2026-05.md`; `references/pitfalls/12`, `13`, `15` |
 
 ## Adding to the Knowledge Base
 
